@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PulseEvents — Events</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #4f46e5;
+    --accent-light: #6366f1;
+    --accent-bg: #eef2ff;
+    --text-dark: #0f1724;
+    --shadow: 0 8px 24px rgba(15, 23, 36, 0.12);
+    --radius: 12px;
+    --transition: all 0.3s ease;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--bg); color: var(--text-dark); line-height:1.5; }
+  a { text-decoration:none; color: var(--accent); }
+
+  .container { max-width:1100px; margin:0 auto; padding:24px; }
+
+  /* Header */
+  .site-header { background: var(--card); box-shadow: var(--shadow); position: sticky; top:0; z-index:20; }
+  .header-inner { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; }
+  .logo { font-weight:700; color: var(--accent); font-size:1.3rem; }
+  .main-nav a { margin-left:18px; color:#334155; font-weight:500; transition: var(--transition);}
+  .main-nav a:hover, .main-nav a.active { color: var(--accent);}
+  .hamburger { display:none; background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--accent); }
+
+  /* Events Page */
+  h1 { margin-bottom:16px; font-size:1.8rem; }
+  .events-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+  .events-controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select { padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0; font-size:1rem; }
+  input:focus, select:focus { border-color: var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-bg);}
+  .btn { background: var(--accent); color:white; border:none; padding:10px 16px; border-radius:10px; cursor:pointer; transition: var(--transition); font-weight:600;}
+  .btn:hover { background: var(--accent-light); transform: translateY(-2px);}
+  .btn.ghost { background:transparent; border:1px solid var(--accent); color: var(--accent);}
+  .btn.ghost:hover { background: var(--accent-bg);}
+
+  .events-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:18px; }
+  .event-card { display:flex; flex-direction:column; gap:8px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding:12px; transition: var(--transition);}
+  .event-card:hover { transform: translateY(-3px); }
+  .event-card img { width:100%; height:140px; object-fit:cover; border-radius:8px; }
+  .event-card .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:0.9rem; }
+
+  /* Daily calendar */
+  .daily-calendar { margin-top:24px; border-radius:12px; padding:16px; background:#fff; border:1px solid #e2e8f0; }
+  .daily-calendar h3 { margin-top:0; margin-bottom:12px; }
+  .daily-calendar .calendar-controls { display:flex; gap:8px; margin-bottom:12px; }
+  .daily-calendar .event-list { list-style:none; padding:0; margin:0; }
+  .daily-calendar .event-list li { padding:8px 12px; margin-bottom:8px; background:var(--accent-bg); border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+  .daily-calendar .event-list li span { font-weight:600; }
+
+  /* Footer */
+  .site-footer { padding:16px 0; margin-top:40px; border-top:1px solid #e2e8f0; background:#fff; text-align:center; color:var(--muted); }
+  .footer-links a { margin-left:16px; color: var(--muted); text-decoration:none; }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* Responsive */
+  @media(max-width:700px){
+    .header-inner { flex-direction:column; align-items:flex-start; gap:10px;}
+    .main-nav { display:none; flex-direction:column; gap:10px; width:100%; }
+    .main-nav.active { display:flex; background:var(--card); box-shadow:var(--shadow); padding:12px; border-radius:8px; }
+    .main-nav a { margin:0; }
+    .hamburger { display:block; align-self:flex-end; }
+    .events-top { flex-direction:column; align-items:flex-start; gap:12px; }
+  }
+</style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">PulseEvents</a>
+      <button class="hamburger" id="menuToggle"><i class="ri-menu-line"></i></button>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="events.html" class="active">Events</a>
+        <a href="create.html">Create Event</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <div class="events-top">
+      <h1><i class="ri-calendar-line"></i> Upcoming Events</h1>
+      <div class="events-controls">
+        <input id="searchInput" placeholder="Search events, city or host" />
+        <select id="filterType">
+          <option value="all">All</option>
+          <option value="workshop">Workshop</option>
+          <option value="meetup">Meetup</option>
+          <option value="conference">Conference</option>
+        </select>
+        <button id="createQuick" class="btn">+ New Event</button>
+        <button id="exportBtn" class="btn ghost">Export</button>
+      </div>
+    </div>
+
+    <div id="eventsContainer" class="events-grid"></div>
+
+    <!-- Daily Calendar -->
+    <div class="daily-calendar">
+      <h3>Daily Calendar</h3>
+      <div class="calendar-controls">
+        <label>Select Date: <input type="date" id="calendarDate"></label>
+      </div>
+      <ul id="dailyEvents" class="event-list">
+        <li>No events selected date</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year2"></span> PulseEvents</p>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    document.getElementById("year2").textContent = new Date().getFullYear();
+
+    // Mobile nav toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const nav = document.querySelector('.main-nav');
+    menuToggle.addEventListener('click', () => nav.classList.toggle('active'));
+
+    // Sample events data
+    const events = [
+      { title:"Tech Meetup", city:"Karur", host:"Tech Club", type:"Meetup", date:"2025-10-20" },
+      { title:"Workshop on AI", city:"Chennai", host:"AI Academy", type:"Workshop", date:"2025-10-25" },
+      { title:"Startup Conference", city:"Bangalore", host:"Startup Hub", type:"Conference", date:"2025-11-05" }
+    ];
+
+    const container = document.getElementById("eventsContainer");
+
+    function renderEvents(list) {
+      container.innerHTML = "";
+      if(list.length===0){
+        container.innerHTML="<p style='color:var(--muted)'>No events found.</p>";
+        return;
+      }
+      list.forEach(ev=>{
+        const card = document.createElement("div");
+        card.className="event-card";
+        card.innerHTML=`
+          <h3>${ev.title}</h3>
+          <div class="meta">${ev.type} • ${ev.city} • ${ev.date}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    renderEvents(events);
+
+    // Filter events
+    document.getElementById("searchInput").addEventListener("input",e=>{
+      const val = e.target.value.toLowerCase();
+      const type = document.getElementById("filterType").value;
+      const filtered = events.filter(ev=>{
+        const matchesText = ev.title.toLowerCase().includes(val) || ev.city.toLowerCase().includes(val) || ev.host.toLowerCase().includes(val);
+        const matchesType = type==="all" || ev.type.toLowerCase()===type.toLowerCase();
+        return matchesText && matchesType;
+      });
+      renderEvents(filtered);
+      updateDailyEvents();
+    });
+
+    document.getElementById("filterType").addEventListener("change",()=>{
+      document.getElementById("searchInput").dispatchEvent(new Event("input"));
+    });
+
+    // Daily calendar
+    const dailyEvents = document.getElementById("dailyEvents");
+    const calendarDate = document.getElementById("calendarDate");
+    calendarDate.valueAsDate = new Date();
+
+    function updateDailyEvents() {
+      const selectedDate = calendarDate.value;
+      const filtered = events.filter(ev=>ev.date===selectedDate);
+      dailyEvents.innerHTML = filtered.length ? filtered.map(ev=>`<li>${ev.title} • ${ev.city} • ${ev.type}</li>`).join("") : "<li>No events on this date</li>";
+    }
+
+    calendarDate.addEventListener("change", updateDailyEvents);
+    updateDailyEvents();
+  </script>
+</body>
+</html>

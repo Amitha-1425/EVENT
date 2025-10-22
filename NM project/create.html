@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PulseEvents — Create or Edit Event</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --accent-bg: #eef2ff;
+      --text-dark: #0f1724;
+      --shadow: 0 8px 24px rgba(15, 23, 36, 0.12);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-dark);
+      line-height: 1.5;
+    }
+    a { text-decoration: none; color: var(--accent); }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* =========================== 🧭 HEADER =========================== */
+    .site-header {
+      background: var(--card);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+    }
+    .logo {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.3rem;
+    }
+    .main-nav a {
+      margin-left: 18px;
+      color: #334155;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .main-nav a:hover,
+    .main-nav a.active {
+      color: var(--accent);
+    }
+
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--accent);
+    }
+
+    /* =========================== 📝 FORM =========================== */
+    h1 {
+      margin-bottom: 16px;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-top: 20px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-dark);
+    }
+    input, select, textarea {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    textarea { resize: vertical; }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: var(--accent-light);
+      transform: translateY(-2px);
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .btn.ghost:hover {
+      background: var(--accent-bg);
+    }
+
+    /* =========================== 📱 RESPONSIVE =========================== */
+    @media(max-width: 700px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .main-nav {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+      .main-nav.active {
+        display: flex;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        padding: 12px;
+        border-radius: 8px;
+      }
+      .main-nav a {
+        margin: 0;
+      }
+      .hamburger {
+        display: block;
+        align-self: flex-end;
+      }
+    }
+
+    /* =========================== ⚙️ FOOTER =========================== */
+    .site-footer {
+      padding: 16px 0;
+      margin-top: 40px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+      text-align: center;
+      color: var(--muted);
+    }
+    .footer-links a {
+      margin-left: 16px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">PulseEvents</a>
+      <button class="hamburger" id="menuToggle"><i class="ri-menu-line"></i></button>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="create.html" class="active">Create Event</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="container">
+    <h1><i class="ri-calendar-event-line"></i> Create / Edit Event</h1>
+    <p style="color:var(--muted)">Fill out the details below to create or update an event in your schedule.</p>
+
+    <form id="eventForm" class="card form-card">
+      <div class="form-grid">
+        <label>Event Title <input type="text" id="title" placeholder="Enter event title" required></label>
+        <label>Host / Organizer <input type="text" id="host" placeholder="Hosted by..." required></label>
+        <label>Category
+          <select id="type">
+            <option value="meetup">Meetup</option>
+            <option value="workshop">Workshop</option>
+            <option value="conference">Conference</option>
+            <option value="seminar">Seminar</option>
+            <option value="competition">Competition</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Date & Time <input type="datetime-local" id="datetime" required></label>
+        <label>Duration (hours) <input type="number" id="duration" min="0.5" step="0.5" value="2"></label>
+        <label>Venue / Location <input type="text" id="venue" placeholder="e.g. Chettinad College Auditorium" required></label>
+        <label>City <input type="text" id="city" placeholder="e.g. Karur"></label>
+        <label>Event Capacity <input type="number" id="capacity" min="1" value="50"></label>
+        <label>Ticket Price (₹) <input type="number" id="price" min="0" step="10" value="0"></label>
+        <label>Contact Email <input type="email" id="email" placeholder="example@email.com"></label>
+        <label>Contact Phone <input type="tel" id="phone" placeholder="+91 98765 43210"></label>
+        <label>Website / Registration Link <input type="url" id="link" placeholder="https://example.com/register"></label>
+        <label>Event Image URL <input type="url" id="image" placeholder="https://example.com/image.jpg"></label>
+        <label>Tags / Keywords <input type="text" id="tags" placeholder="e.g. tech, networking, innovation"></label>
+      </div>
+
+      <label>Short Description
+        <textarea id="shortdesc" rows="2" placeholder="A short one-line summary"></textarea>
+      </label>
+      <label>Full Event Description
+        <textarea id="description" rows="5" placeholder="Provide complete event details..."></textarea>
+      </label>
+      <label>Additional Notes
+        <textarea id="notes" rows="3" placeholder="Special requirements, materials, etc."></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn"><i class="ri-save-3-line"></i> Save Event</button>
+        <button type="reset" class="btn ghost"><i class="ri-refresh-line"></i> Clear Form</button>
+        <a href="index.html" class="btn ghost"><i class="ri-arrow-go-back-line"></i> Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year4"></span> PulseEvents. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    document.getElementById("year4").textContent = new Date().getFullYear();
+
+    // Mobile nav toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const nav = document.querySelector('.main-nav');
+    menuToggle.addEventListener('click', () => nav.classList.toggle('active'));
+
+    // Event form submission
+    document.getElementById('eventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('✅ Event saved successfully!');
+    });
+  </script>
+
+</body>
+</html>

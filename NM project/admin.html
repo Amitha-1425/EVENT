@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseEvents — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f8fafc; --card:#fff; --muted:#6b7280; --accent:#4f46e5; --accent-light:#6366f1; 
+  --accent-bg:#eef2ff; --text-dark:#0f1724; --shadow:0 8px 24px rgba(15,23,36,0.12); 
+  --radius:12px; --transition:all 0.3s ease;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text-dark);line-height:1.5;}
+a{text-decoration:none;color:var(--accent);}
+a:hover{text-decoration:underline;}
+.container{max-width:1100px;margin:0 auto;padding:24px;}
+.site-header{background:var(--card);box-shadow:var(--shadow);position:sticky;top:0;z-index:20;}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;}
+.logo{font-weight:700;color:var(--accent);font-size:1.3rem;}
+.main-nav a{margin-left:18px;color:#334155;font-weight:500;transition:var(--transition);}
+.main-nav a:hover{color:var(--accent);}
+.main-nav a.active{color:var(--accent);font-weight:600;}
+
+/* Admin Panel */
+.admin-panel h1{margin-bottom:16px;}
+.stats-grid{display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;}
+.stat-card{flex:1;min-width:150px;background:var(--card);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center;transition:var(--transition);}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-card span{display:block;font-size:1.8rem;font-weight:700;margin-bottom:6px;color:var(--accent);}
+.stat-card small{color:var(--muted);}
+
+/* Admin Tools */
+.card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px;transition:var(--transition);}
+.card:hover{transform:translateY(-2px);}
+.form-card label{display:block;font-weight:600;margin-bottom:8px;}
+.form-card input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:12px;transition:var(--transition);}
+.form-card input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-bg);}
+.form-actions{display:flex;gap:12px;margin-top:12px;}
+.btn{background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;transition:var(--transition);}
+.btn:hover{background:var(--accent-light);transform:translateY(-2px);}
+.btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+.btn.ghost:hover{background:var(--accent-bg);}
+
+/* Event Table */
+#adminList table{width:100%;border-collapse:collapse;}
+#adminList th, #adminList td{padding:12px;text-align:left;border-bottom:1px solid #e2e8f0;}
+#adminList th{background:var(--accent-bg);color:var(--accent);cursor:pointer;}
+#adminList tr:hover{background:#f1f5f9;}
+.action-btn{margin-right:6px;padding:6px 10px;font-size:0.85rem;border-radius:8px;border:none;cursor:pointer;transition:var(--transition);}
+.action-btn.edit{background:#4ade80;color:#fff;}
+.action-btn.delete{background:#f87171;color:#fff;}
+.search-box{margin-bottom:16px;}
+.search-box input{padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;width:100%;max-width:300px;}
+
+/* Logs */
+.logs{background:#fff3cd;padding:12px;border-radius:var(--radius);border:1px solid #ffeeba;margin-top:16px;}
+.logs h4{margin-bottom:8px;}
+.logs ul{list-style:none;padding:0;margin:0;}
+.logs li{padding:6px 0;border-bottom:1px solid #fff1d0;font-size:0.95rem;color:#856404;}
+
+/* Footer */
+.site-footer{padding:16px 0;margin-top:40px;border-top:1px solid #e2e8f0;background:#fff;text-align:center;color:var(--muted);}
+@media(max-width:700px){.header-inner{flex-direction:column;gap:10px;}.stats-grid{flex-direction:column;}.stat-card{min-width:100%;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="index.html">PulseEvents</a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="create.html">Create Event</a>
+      <a href="admin.html" class="active">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container admin-panel">
+  <h1>Admin Dashboard</h1>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><span id="totalEvents">0</span><small>Total Events</small></div>
+    <div class="stat-card"><span id="totalHosts">0</span><small>Total Hosts</small></div>
+    <div class="stat-card"><span id="totalCities">0</span><small>Cities Covered</small></div>
+    <div class="stat-card"><span id="upcomingEvents">0</span><small>Upcoming Events</small></div>
+  </div>
+
+  <!-- Login Box -->
+  <div id="loginBox" class="card form-card">
+    <label for="adminPass">Admin Password</label>
+    <input id="adminPass" type="password" placeholder="Enter admin password">
+    <div class="form-actions">
+      <button id="adminLogin" class="btn">Login</button>
+    </div>
+  </div>
+
+  <!-- Admin Tools -->
+  <div id="adminTools" style="display:none;">
+
+    <!-- Search / Quick Actions -->
+    <div class="card">
+      <div class="search-box">
+        <input id="searchInput" placeholder="Search events by name, type, city">
+      </div>
+      <div class="form-actions">
+        <button id="addEvent" class="btn">+ Add Event</button>
+        <button id="exportAll" class="btn ghost">Export JSON</button>
+        <input id="importFile" type="file" accept="application/json">
+      </div>
+    </div>
+
+    <!-- Event Table -->
+    <div id="adminList" class="card">
+      <h3>Manage Events</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Type</th><th>City</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="eventTableBody">
+          <!-- JS populated rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Logs / Notifications -->
+    <div class="logs card">
+      <h4>Recent Actions</h4>
+      <ul id="adminLogs">
+        <!-- JS logs -->
+      </ul>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© <span id="year5"></span> PulseEvents</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year5').textContent = new Date().getFullYear();
+
+// Sample admin login
+const adminPass = "admin123";
+const loginBtn = document.getElementById('adminLogin');
+const loginBox = document.getElementById('loginBox');
+const adminTools = document.getElementById('adminTools');
+
+loginBtn.addEventListener('click', ()=>{
+  const pass = document.getElementById('adminPass').value;
+  if(pass===adminPass){
+    loginBox.style.display="none";
+    adminTools.style.display="block";
+    alert("✅ Logged in successfully!");
+  } else { alert("❌ Incorrect password!"); }
+});
+
+// Sample event data
+let events = [
+  {name:"Tech Meetup", type:"Meetup", city:"Karur", date:"2025-10-20"},
+  {name:"AI Workshop", type:"Workshop", city:"Chennai", date:"2025-11-05"},
+  {name:"Developer Conference", type:"Conference", city:"Bangalore", date:"2025-12-12"}
+];
+
+function renderEvents(){
+  const tbody = document.getElementById('eventTableBody');
+  tbody.innerHTML="";
+  events.forEach((e,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`<td>${e.name}</td><td>${e.type}</td><td>${e.city}</td><td>${e.date}</td>
+    <td>
+      <button class="action-btn edit" onclick="editEvent(${i})">Edit</button>
+      <button class="action-btn delete" onclick="deleteEvent(${i})">Delete</button>
+    </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function editEvent(i){
+  const newName = prompt("Edit Event Name:", events[i].name);
+  if(newName) { events[i].name=newName; renderEvents(); addLog(`Event updated: ${newName}`);}
+}
+
+function deleteEvent(i){
+  if(confirm("Are you sure?")){
+    addLog(`Event deleted: ${events[i].name}`);
+    events.splice(i,1); renderEvents();
+  }
+}
+
+function addLog(msg){
+  const ul = document.getElementById('adminLogs');
+  const li = document.createElement('li');
+  li.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;
+  ul.prepend(li);
+}
+
+renderEvents();
+
+// Update stats dynamically
+document.getElementById('totalEvents').textContent = events.length;
+document.getElementById('totalHosts').textContent = "3"; // example
+document.getElementById('totalCities').textContent = new Set(events.map(e=>e.city)).size;
+document.getElementById('upcomingEvents').textContent = events.length;
+</script>
+</body>
+</html>
